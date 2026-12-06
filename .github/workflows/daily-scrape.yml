@@ -1,0 +1,58 @@
+name: 华工校竞定时抓取
+
+on:
+  schedule:
+    - cron: '0 0,12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: daily-scut-scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: scraper/requirements.txt
+
+      - name: 安装依赖
+        run: python -m pip install -r scraper/requirements.txt
+
+      - name: 抓取通知并提取赛事
+        run: python scraper/main.py --runner github
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+      - name: 校验数据
+        run: python scraper/validate_data.py
+
+      - name: 检查数据变更
+        id: diff
+        run: |
+          changes=$(git status --porcelain -- data/competitions.json)
+          if [ -n "$changes" ]; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 创建数据审核 PR
+        if: steps.diff.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          base: main
+          branch: automation/competitions-${{ github.run_id }}
+          commit-message: 'data: 增量更新华工赛事'
+          title: '华工校竞赛事更新（${{ github.run_id }}）'
+          body-path: scraper/last_run_summary.md
+          add-paths: data/competitions.json
