@@ -242,5 +242,53 @@
       "is_verified": true,
       "updated_at": "2026-05-11T08:30:00+08:00"
     }
+  },
+  {
+    "short_name": "挑战杯课外学术科技作品竞赛",
+    "category": [
+      "创新创业",
+      "全学科通用"
+    ],
+    "target_majors": [
+      "不限专业"
+    ],
+    "campuses": [
+      "五山",
+      "大学城",
+      "国际校区"
+    ],
+    "scut_level": "校级",
+    "scut_tier": "校定A类",
+    "benefit_tags": [
+      "保研参考",
+      "创新学分",
+      "综测加分",
+      "有奖金"
+    ],
+    "organizer": "共青团华南理工大学委员会",
+    "deadlines": {
+      "school_signup": "2026-11-19T23:59:59+08:00",
+      "official_signup": null,
+      "submission": "2026-12-19T23:59:59+08:00"
+    },
+    "team_rule": {
+      "min_size": 1,
+      "max_size": 3,
+      "cross_major_allowed": true
+    },
+    "summary": "华南理工大学第二十届“挑战杯”大学生课外学术科技作品竞赛校内选拔赛，面向全日制本科生及硕士研究生，分为自然科学类学术论文、哲学社会科学类社会调查报告、科技发明制作三大类，旨在培养学生创新意识和学术科技能力。",
+    "id": "scut-b4d7eb31a7ddfa63869e55ce45cde45231d66e873c11fbcf175fadf6e1cf5232",
+    "title": "关于举办“欣旺达”杯华南理工大学第二十届“挑战杯”大学生课外学术科技作品竞赛的通知",
+    "source": {
+      "url": "https://www2.scut.edu.cn/youth/2026/1109/c25651a639855/page.htm",
+      "platform": "共青团华南理工大学委员会官网",
+      "published_at": "2026-11-09"
+    },
+    "meta": {
+      "content_hash": "b4d7eb31a7ddfa63869e55ce45cde45231d66e873c11fbcf175fadf6e1cf5232",
+      "review_status": "published",
+      "is_verified": false,
+      "updated_at": "2026-12-07T01:21:30+08:00"
+    }
   }
 ]
