@@ -1,0 +1,23 @@
+# CSS 选择器为示例，请按官网实际 HTML 调整。
+sources:
+  - name: 教务处通知公告
+    platform: 教务处官网
+    list_url: https://jw.scut.edu.cn/zhinan/cms/toPosts.do?category=0
+    runner: local
+    selectors:
+      list_item: .notice-list li
+      title: .notice-title
+      link: a.notice-title
+      published_at: .notice-date
+      content: .article-content
+      detail_published_at: .article-date
+  - name: 校团委通知文件
+    platform: 校团委官网
+    list_url: https://www2.scut.edu.cn/youth/gztz/list.htm
+    runner: github
+    selectors:
+      list_item: .news_list li
+      title: .news_title a
+      link: .news_title a
+      published_at: .news_meta
+      content: .wp_articlecontent
