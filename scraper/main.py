@@ -67,7 +67,16 @@ def process_notice(
             },
         })
     except Exception as error:
-        log_error(stage, error, source=source.name, url=notice.url, title=notice.title)
+        log_error(
+            stage,
+            error,
+            source=source.name,
+            url=notice.url,
+            title=notice.title,
+            status_code=getattr(error, "code", None),
+            error_status=getattr(error, "status", None),
+            reason=str(error)[:500],
+        )
         return None
 
 
