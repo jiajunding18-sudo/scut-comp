@@ -6,7 +6,7 @@ from google.genai import types
 
 from models import ExtractionResult
 
-DEFAULT_MODEL = ""gemini-3.5-flash-lite""
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 MAX_NOTICE_CHARS = 30_000
 MAX_TOTAL_ATTACHMENT_CHARS = 36_000
 
