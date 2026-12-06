@@ -52,7 +52,7 @@ class Extractor:
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_INSTRUCTION,
                 response_mime_type="application/json",
-                response_schema=ExtractionResult,
+                response_json_schema=ExtractionResult.model_json_schema(),
             ),
         )
         if not response.text:
