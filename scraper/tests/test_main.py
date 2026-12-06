@@ -29,8 +29,9 @@ def test_cli_incremental_merge_is_offline(fixtures_dir, competition_fields, tmp_
     for name, path in {"DATA_PATH": data_path, "SUMMARY_PATH": summary_path, "SOURCES_PATH": sources_path}.items():
         monkeypatch.setattr(main, name, path)
 
-    source = yaml.safe_load((fixtures_dir.parent / "sources.yaml").read_text(encoding="utf-8"))["sources"][1]
-    source["list_url"] = "https://example.invalid/youth/gztz/list.htm"
+    sources = yaml.safe_load((fixtures_dir.parent / "sources.yaml").read_text(encoding="utf-8"))
+    source = next(source for source in sources["sources"] if source["runner"] == "github")
+    source["list_url"] = "https://example.invalid/youth/tzgg/list.htm"
     sources_path.write_text(yaml.safe_dump({"sources": [
         {**source, "list_url": "https://example.invalid/unavailable", "name": "故障信源"},
         {**source, "list_url": "https://example.invalid/local-only", "runner": "local"},
@@ -56,20 +57,31 @@ def test_cli_incremental_merge_is_offline(fixtures_dir, competition_fields, tmp_
     original = json.dumps([verified], ensure_ascii=False)
     latest_verified = {**verified, "summary": "抓取期间由人工更新的摘要。"}
     data_path.write_text(original, encoding="utf-8")
-    list_html = (fixtures_dir / "list.html").read_text(encoding="utf-8")
-    extra_notices = "".join(
-        f'<li><span class="news_title"><a href="{url}">{title}</a></span>'
-        '<span class="news_meta">2026-05-11</span></li>'
+    rows = "".join(
+        f'<li><a href="{url}"><div class="title"><span>{title}</span></div>'
+        '<div class="date">2026-05-10</div></a></li>'
         for url, title in [
             ("/verified.htm#new", verified["title"]),
             ("/network.htm", "网络故障竞赛"),
             ("/attachment.htm", "附件故障竞赛"),
             ("/false-positive.htm", "人员选拔报名"),
             ("/invalid-ai.htm", "模型响应异常竞赛"),
+            ("../2026/0511/contest/page.htm#content", "关于开展校园创新大赛报名的通知"),
+            ("/winners.htm", "校园创新大赛获奖名单公示"),
+            ("/lecture.htm", "图书馆讲座报名"),
         ]
     )
-    list_html = list_html.replace('<ul class="news_list">', '<ul class="news_list">' + extra_notices)
-    detail_html = (fixtures_dir / "detail.html").read_text(encoding="utf-8")
+    list_html = f'<meta charset="utf-8"><ul class="main-list">{rows}</ul>'
+    detail_html = """
+        <meta charset="utf-8">
+        <div class="metas"><span class="m2">2026-05-11</span></div>
+        <div class="wp_articlecontent">
+          <p>请于本周五17:00前完成校内报名。</p>
+          <a href="../../files/rules.PDF?download=1">赛事手册</a>
+          <a href="/youth/files/signup.docx">报名表</a>
+        </div>
+        <footer><a href="/unrelated.pdf">站点无关文件</a></footer>
+    """
 
     document = Document()
     document.add_paragraph("DOCX 报名表内容")
@@ -84,7 +96,7 @@ def test_cli_incremental_merge_is_offline(fixtures_dir, competition_fields, tmp_
         requests.append(path)
         if path in {"/unavailable", "/network.htm", "/bad.pdf"}:
             return httpx.Response(404)
-        if path == "/youth/gztz/list.htm":
+        if path == "/youth/tzgg/list.htm":
             return httpx.Response(200, text=list_html)
         if path == "/attachment.htm":
             return httpx.Response(200, text='<article class="wp_articlecontent"><a href="/bad.pdf">手册</a></article>')
