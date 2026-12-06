@@ -5,27 +5,35 @@ import pytest
 
 import fetch as fetching
 from attachments import find_attachments
-from fetch import is_candidate, load_sources, parse_detail, parse_list
+from fetch import Notice, is_candidate, load_sources, parse_detail, parse_list
 
 
-def test_cms_html_and_relative_links(fixtures_dir):
+def test_youth_notice_fixtures_and_relative_links(fixtures_dir):
     source = next(
         source for source in load_sources(fixtures_dir.parent / "sources.yaml")
         if source.runner == "github"
     )
     notices = parse_list((fixtures_dir / "list.html").read_bytes(), source.list_url, source.selectors)
-    assert [notice.published_at for notice in notices] == ["2026-05-11", "2026-05-12", "2026-05-12"]
-    contest, = [notice for notice in notices if is_candidate(notice.title)]
-    assert contest.title == "关于开展校园创新大赛报名的通知"
-    assert contest.url == "https://www2.scut.edu.cn/youth/2026/0511/contest/page.htm#content"
+    assert len(notices) == 10
+    first = notices[0]
+    assert first == Notice(
+        "关于组织申报2026年“中国大学生自强之星”个人项目和科创团体项目的通知",
+        "https://www2.scut.edu.cn/youth/2026/1203/c25651a641967/page.htm",
+        "2026-12-03",
+    )
+    assert [notice for notice in notices if is_candidate(notice.title)] == [Notice(
+        "关于举办“欣旺达”杯华南理工大学第二十届“挑战杯”大学生课外学术科技作品竞赛的通知",
+        "https://www2.scut.edu.cn/youth/2026/1109/c25651a639855/page.htm",
+        "2026-11-09",
+    )]
 
-    selectors = source.selectors.model_copy(update={"detail_published_at": ".article-date"})
-    detail = parse_detail((fixtures_dir / "detail.html").read_bytes(), contest.url, selectors)
-    assert "本周五17:00前" in detail.text
-    assert detail.published_at == "2026-05-11"
+    detail = parse_detail((fixtures_dir / "detail.html").read_bytes(), first.url, source.selectors)
+    assert detail.text.startswith("各二级团委（团总支）：")
+    assert "12月7日（周一）17:00前" in detail.text
+    assert detail.published_at == first.published_at
     assert find_attachments(detail.content, detail.base_url) == [
-        "https://www2.scut.edu.cn/youth/2026/files/rules.PDF?download=1",
-        "https://www2.scut.edu.cn/youth/files/signup.docx",
+        "https://www2.scut.edu.cn/_upload/article/files/ba/76/29288143429bbabc28e36ca633cb/"
+        "d6721914-da2c-473d-9291-053762cef124.docx",
     ]
 
 
